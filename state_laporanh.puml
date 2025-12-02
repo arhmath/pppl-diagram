@@ -1,0 +1,46 @@
+@startuml
+title Laporan Hilang Statechart
+
+[*] --> Draft
+
+Draft --> Aktif : User submit laporan (buatLaporan())
+Draft --> Ditutup : User batalkan (batalkanLaporan())
+
+Aktif --> DalamProses : Sistem temukan pencocokan (temukanPencocokan)
+Aktif --> Ditutup : User tutup manual (batalkanLaporan())
+Aktif --> Kadaluarsa : Melewati batas waktu 6 bulan (timeout())
+
+DalamProses --> Terselesaikan : Verifikasi klaim berhasil (verifikasiKlaimDisetujui)
+DalamProses --> Aktif : Pencocokan tidak sesuai / Klaim Ditolak (verifikasiKlaimDitolak)
+DalamProses --> Ditutup : User batalkan laporan saat proses verifikasi (batalkanLaporan())
+
+Terselesaikan --> [*]
+Ditutup --> [*]
+Kadaluarsa --> [*]
+
+note right of Draft
+  Laporan sedang dibuat,
+  belum disubmit (Initial state)
+end note
+
+note right of Aktif
+  Laporan aktif dicari
+  pencocokannya
+end note
+
+note right of DalamProses
+  Ada klaim yang masuk,
+  sedang diverifikasi petugas
+end note
+
+note right of Terselesaikan
+  Barang sudah ditemukan
+  dan diklaim
+end note
+
+note right of Kadaluarsa
+  Melewati batas waktu
+  aktif (6 bulan)
+end note
+
+@enduml

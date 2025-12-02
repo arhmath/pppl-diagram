@@ -1,0 +1,66 @@
+@startuml
+title Subsystem User Management
+
+' ===================
+' Kelas User
+' ===================
+class User {
+  - userID : String
+  - nama : String
+  - email : String
+  - password : String
+  - role : String
+  - NIM_NIP : String
+  - fakultas : String
+  - statusAktif : Boolean
+  + login()
+  + logout()
+  + updateProfile()
+  + resetPassword()
+}
+
+note right of User::role
+  Role: mahasiswa, dosen,
+  staff, petugas_keamanan
+end note
+
+' ===================
+' Kelas AuthSession
+' ===================
+class AuthSession {
+  - sessionID : String
+  - userID : String
+  - token : String
+  - waktuMulai : DateTime
+  - waktuBerakhir : DateTime
+  - statusSesi : String
+  + createSession()
+  + validateSession()
+  + expireSession()
+}
+
+note right of AuthSession::statusSesi
+  Status: active, expired,
+  logged_out
+end note
+
+' ===================
+' Kelas Permission
+' ===================
+class Permission {
+  - permissionID : String
+  - namaPermission : String
+  - deskripsi : String
+  + cekPermission()
+}
+
+' ===================
+' Asosiasi (Relationships)
+' ===================
+
+' User 1 -- * AuthSession (has)
+User "1" -- "*" AuthSession : has
+
+' User * -- * Permission (has)
+User "*" -- "*" Permission : has
+@enduml

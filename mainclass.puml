@@ -1,0 +1,130 @@
+@startuml
+title Class Diagram Utama - Sistem Penemuan Barang Hilang UIN Sunan Kalijaga
+
+' ===================================
+' Package/Namespace untuk Struktur
+' ===================================
+
+package "Manajemen Pengguna" {
+    class User {
+      - userID: String
+      - nama: String
+      - email: String
+      - password: String
+      - role: String
+      - NIM_NIP: String
+      - fakultas: String
+      - statusAktif: Boolean
+      + login()
+      + logout()
+      + updateProfile()
+    }
+    class AuthSession {
+      - sessionID: String
+      - userID: String
+      - token: String
+      - waktuMulai: DateTime
+      - waktuBerakhir: DateTime
+      - statusSesi: String
+      + createSession()
+      + validateSession()
+    }
+    User "1" -- "*" AuthSession
+}
+
+package "Pengelolaan Laporan" {
+    class LaporanHilang {
+      - laporanHilangID: String
+      - userID: String
+      - namaBarang: String
+      - kategori: String
+      - statusLaporan: String {State Machine}
+      + buatLaporan()
+      + updateLaporan()
+      + batalkanLaporan()
+    }
+
+    class LaporanTemuan {
+      - laporanTemuanID: String
+      - userID: String
+      - namaBarang: String
+      - kategori: String
+      - statusBarang: String {State Machine}
+      - lokasiPenyimpanan: String
+      + buatLaporan()
+      + simpanBarang()
+    }
+
+    class KlaimBarang {
+      - klaimID: String
+      - laporanTemuanID: String
+      - userID: String
+      - statusKlaim: String {State Machine}
+      - petugasVerifikatorID: String
+      + ajukanKlaim()
+      + verifikasiKlaim()
+      + selesaikanKlaim()
+    }
+
+    class Notifikasi {
+      - notifikasiID: String
+      - userID: String
+      - jenisNotifikasi: String
+      - statusBaca: Boolean
+      + kirimNotifikasi()
+      + tandaiBaca()
+    }
+
+    class FotoBarang {
+      - fotoID: String
+      - laporanID: String
+      - urlFoto: String
+      + uploadFoto()
+    }
+
+    User "1" -- "*" LaporanHilang : creates
+    User "1" -- "*" LaporanTemuan : reports
+    User "1" -- "*" KlaimBarang : submits
+    User "1" -- "*" Notifikasi : receives
+
+    LaporanHilang "1" -- "*" FotoBarang : has
+    LaporanTemuan "1" -- "*" FotoBarang : has
+    LaporanTemuan "1" -- "1" KlaimBarang : has_claim >
+
+    ' Hubungan Pencocokan (Matching)
+    LaporanHilang "*" -right- "*" LaporanTemuan : matches
+}
+
+package "Administrasi dan Pelaporan" {
+    class LaporanStatistik {
+      - laporanStatistikID: String
+      - periode: String
+      - totalLaporanHilang: Integer
+      - totalTerselesaikan: Integer
+      + generateLaporan()
+      + exportPDF()
+    }
+
+    class LogAktivitas {
+      - logID: String
+      - userID: String
+      - jenisAktivitas: String
+      - timestamp: DateTime
+      + catatLog()
+    }
+    
+    class ArsipLaporan {
+      - arsipID: String
+      - laporanID: String
+      - jenisLaporan: String
+      - statusAkhir: String
+      + arsipkanLaporan()
+    }
+
+    KlaimBarang "*" -- "1" LaporanStatistik : summarized_in
+    LogAktivitas "*" -- "1" LaporanStatistik : feeds
+    ArsipLaporan "1" -- "*" LogAktivitas : tracked_by
+    User "1" -- "*" LogAktivitas
+}
+
+@enduml

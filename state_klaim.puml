@@ -1,0 +1,54 @@
+@startuml
+title Klaim Barang Statechart
+
+[*] --> Draft
+
+Draft --> Diajukan : User submit klaim (ajukanKlaim())
+Draft --> Dibatalkan : User batalkan klaim (batalkanKlaim())
+
+Diajukan --> DalamReview : Petugas mulai review (mulaiReview())
+Diajukan --> Dibatalkan : User batalkan klaim (batalkanKlaim())
+
+DalamReview --> MenungguVerifikasiTambahan : Bukti kurang lengkap (mintaBuktiTambahan)
+DalamReview --> Disetujui : Verifikasi berhasil (verifikasiBerhasil)
+DalamReview --> Ditolak : Verifikasi gagal (verifikasiGagal)
+
+MenungguVerifikasiTambahan --> DalamReview : User upload bukti tambahan (uploadBukti())
+MenungguVerifikasiTambahan --> Dibatalkan : Tidak lengkapi dalam batas waktu (timeoutVerifikasi)
+
+Disetujui --> Selesai : Barang diambil (selesaikanKlaim())
+
+Selesai --> [*]
+Ditolak --> [*]
+Dibatalkan --> [*]
+
+note right of Draft
+  Klaim sedang dibuat
+end note
+
+note right of Diajukan
+  Klaim sudah disubmit,
+  menunggu review petugas
+end note
+
+note right of DalamReview
+  Petugas memeriksa
+  bukti kepemilikan
+end note
+
+note right of MenungguVerifikasiTambahan
+  Memerlukan bukti
+  tambahan dari user
+end note
+
+note right of Disetujui
+  Klaim disetujui,
+  barang siap diambil
+end note
+
+note right of Selesai
+  Barang sudah diambil
+  oleh pemilik
+end note
+
+@enduml

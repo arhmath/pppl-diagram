@@ -1,0 +1,47 @@
+@startuml
+title Laporan Temuan Statechart
+
+[*] --> Draft
+
+Draft --> Tersimpan : User/petugas submit (buatLaporan())
+
+Tersimpan --> MenungguKlaim : Sistem temukan kecocokan (temukanPencocokan)
+Tersimpan --> DiserahkanPihakBerwenang : Tidak diklaim (3 bulan, berharga) (timeout3Bulan)
+Tersimpan --> Dimusnahkan : Tidak diklaim (3 bulan, tidak berharga) (timeout3Bulan)
+
+MenungguKlaim --> ProsesVerifikasi : User ajukan klaim (ajukanKlaim())
+MenungguKlaim --> Tersimpan : Tidak ada klaim dari pemilik (timeoutKlaim)
+
+ProsesVerifikasi --> Terselesaikan : Klaim disetujui (verifikasiKlaimBerhasil)
+ProsesVerifikasi --> MenungguKlaim : Klaim ditolak (verifikasiKlaimGagal)
+
+Terselesaikan --> [*]
+DiserahkanPihakBerwenang --> [*]
+Dimusnahkan --> [*]
+
+note right of Draft
+  Laporan temuan sedang
+  dibuat
+end note
+
+note right of Tersimpan
+  Barang disimpan di
+  lost & found box. Tidak ada klaim.
+end note
+
+note right of MenungguKlaim
+  Ada potensi pemilik,
+  menunggu pemilik mengajukan klaim
+end note
+
+note right of ProsesVerifikasi
+  Petugas verifikasi
+  bukti kepemilikan klaim
+end note
+
+note right of Terselesaikan
+  Barang dikembalikan
+  ke pemilik (selesai)
+end note
+
+@enduml
